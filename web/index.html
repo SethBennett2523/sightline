@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sightline: RF line-of-sight planner</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="side">
+  <header>
+    <h1>Sightline</h1>
+    <p class="sub">RF line of sight, Fresnel clearance, bearings and antenna aiming. Click the map to place A, then B; drag to move.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <fieldset class="site" data-site="A">
+      <legend>Site A</legend>
+      <label>Name <input name="nameA" value="A"></label>
+      <label>Lat, lon <input name="posA" placeholder="51.682959, -2.372106"></label>
+      <label>Antenna height above ground (m) <input name="hA" type="number" step="0.1" value="2"></label>
+      <label>Antenna <select name="typeA"></select></label>
+      <label>Gain (dBi) <input name="gainA" type="number" step="0.1" value="2.15"></label>
+      <label>Downtilt (°, + = down) <input name="tiltA" type="number" step="0.5" value="0"></label>
+      <label>Cable and connector loss (dB) <input name="lossA" type="number" step="0.1" value="0.5"></label>
+    </fieldset>
+
+    <fieldset class="site" data-site="B">
+      <legend>Site B</legend>
+      <label>Name <input name="nameB" value="B"></label>
+      <label>Lat, lon <input name="posB" placeholder="51.457089, -2.626918"></label>
+      <label>Antenna height above ground (m) <input name="hB" type="number" step="0.1" value="2"></label>
+      <label>Antenna <select name="typeB"></select></label>
+      <label>Gain (dBi) <input name="gainB" type="number" step="0.1" value="2.15"></label>
+      <label>Downtilt (°, + = down) <input name="tiltB" type="number" step="0.5" value="0"></label>
+      <label>Cable and connector loss (dB) <input name="lossB" type="number" step="0.1" value="0.5"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Radio</legend>
+      <label>Frequency (MHz) <input name="freq" type="number" step="0.001" value="869.525"></label>
+      <label>Transmit power (dBm) <input name="txDbm" type="number" step="0.5" value="22"></label>
+      <label>LoRa spreading factor <select name="sf"><option>7</option><option>8</option><option selected>9</option><option>10</option><option>11</option><option>12</option></select></label>
+      <label>Bandwidth (kHz) <input name="bw" type="number" step="1" value="125"></label>
+      <label>Receiver noise figure (dB) <input name="nf" type="number" step="0.5" value="6"></label>
+      <label>Or sensitivity override (dBm) <input name="sensOverride" type="number" step="0.5" placeholder="blank = from SF"></label>
+    </fieldset>
+
+    <details>
+      <summary>Terrain and obstructions</summary>
+      <label>Earth radius factor k <input name="k" type="number" step="0.01" value="1.33"></label>
+      <label>Terrain tile zoom (12 to 15) <input name="zoom" type="number" min="10" max="15" value="13"></label>
+      <label>Max samples along path <input name="samples" type="number" min="50" max="4000" value="1200"></label>
+      <label class="check"><input name="osm" type="checkbox"> Add OpenStreetMap buildings and woods</label>
+      <label>Wood height when untagged (m) <input name="woodH" type="number" step="1" value="15"></label>
+      <label>Building height when untagged (m) <input name="buildH" type="number" step="1" value="8"></label>
+      <label>Ignore clutter within this distance of each end (m) <input name="clearEnds" type="number" step="1" value="30"></label>
+    </details>
+
+    <div class="buttons">
+      <button type="submit">Analyse</button>
+      <button type="button" id="swap">Swap A and B</button>
+      <button type="button" id="share">Copy link</button>
+      <button type="button" id="csv">Profile CSV</button>
+    </div>
+  </form>
+
+  <div id="status" role="status"></div>
+  <section id="results"></section>
+
+  <footer>
+    <p>Free software (GPL-3.0-or-later). Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a> on AWS Open Data, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">sources</a>. Magnetic declination: World Magnetic Model 2025 (NOAA/BGS) via magvar (MIT). Obstructions: Overpass API.</p>
+    <p>Results are estimates for planning. Terrain data is about 30 m resolution in most places and may include tree canopy.</p>
+  </footer>
+</aside>
+
+<main>
+  <div id="map"></div>
+  <div id="profileWrap">
+    <canvas id="profile"></canvas>
+    <div id="hover"></div>
+  </div>
+</main>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
